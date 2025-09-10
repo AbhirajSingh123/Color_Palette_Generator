@@ -1,117 +1,1383 @@
-import React, { useState, useEffect } from 'react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Palette Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* -------------------- */
+        /* --- ROOT & THEME --- */
+        /* -------------------- */
 
-// This is a complete, runnable React component.
-// You can directly use the 'handleCardClick' function in your existing code.
+        :root {
+            /* Spacing & Sizing */
+            --spacing-unit: 8px;
+            --border-radius: calc(var(--spacing-unit) * 1); /* 8px */
+            --header-height: 60px;
 
-export default function App() {
-  const [colors, setColors] = useState([]);
-  const [copiedColor, setCopiedColor] = useState(null);
+            /* Typography */
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-size-sm: 12px;
+            --font-size-md: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 20px;
+            --font-weight-regular: 400;
+            --font-weight-medium: 500;
+            --font-weight-bold: 700;
 
-  // Generate initial colors when the component mounts
-  useEffect(() => {
-    generateColors();
-  }, []);
+            /* Light Theme Colors */
+            --color-bg: #f8f9fa;
+            --color-surface: #ffffff;
+            --color-text-primary: #212529;
+            --color-text-secondary: #6c757d;
+            --color-border: #dee2e6;
+            --color-primary: #007bff;
+            --color-primary-hover: #0069d9;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 5px 15px rgba(0,0,0,0.08);
 
-  // Helper to generate a random hex color code
-  const generateRandomHex = () => {
-    return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
-  };
+            /* Transitions */
+            --transition-fast: 200ms ease-in-out;
+        }
 
-  // Function to create a new array of random colors
-  const generateColors = () => {
-    const newColors = Array.from({ length: 18 }, () => ({ hex: generateRandomHex() }));
-    setColors(newColors);
-    setCopiedColor(null);
-  };
-
-  /**
-   * Handles copying the color hex code to the clipboard.
-   * This version uses document.execCommand('copy') for broader compatibility,
-   * especially in sandboxed environments like iframes where navigator.clipboard.writeText is often blocked.
-   * @param {string} colorHex - The hex code string to copy.
-   */
-  const handleCardClick = (colorHex) => {
-    // A temporary textarea element is created to hold the text for the copy command.
-    const textArea = document.createElement("textarea");
-    textArea.value = colorHex;
-
-    // The textarea is styled to be invisible and positioned off-screen to avoid visual disruption.
-    textArea.style.position = "fixed";
-    textArea.style.top = "-9999px";
-    textArea.style.left = "-9999px";
-    
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-    
-    try {
-      // The 'copy' command is executed.
-      const successful = document.execCommand('copy');
-      if (successful) {
-        // On success, update the state to show a confirmation message.
-        setCopiedColor(colorHex);
-        setTimeout(() => setCopiedColor(null), 2000); // Hide message after 2 seconds
-      } else {
-        console.error('Failed to copy color to clipboard.');
-      }
-    } catch (err) {
-      console.error('An error occurred while trying to copy the color:', err);
-    }
-    
-    // The temporary textarea is removed from the DOM.
-    document.body.removeChild(textArea);
-  };
-
-  return (
-    <div className="bg-gray-900 min-h-screen text-white font-sans p-4 sm:p-8 flex flex-col items-center">
-      <div className="w-full max-w-7xl">
-        <header className="text-center mb-8">
-          <h1 className="text-4xl sm:text-5xl font-bold text-cyan-400">Color Palette Generator</h1>
-          <p className="text-gray-400 mt-2">Click any color card to copy its HEX code.</p>
-          <button
-            onClick={generateColors}
-            className="mt-4 bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300 ease-in-out shadow-lg shadow-cyan-500/20 transform hover:scale-105"
-          >
-            Generate New Palette
-          </button>
-        </header>
-
-        <main>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
-            {colors.map((color, index) => (
-              <div
-                key={index}
-                className="rounded-lg shadow-lg cursor-pointer h-36 sm:h-40 transform hover:scale-105 hover:-translate-y-1 transition-transform duration-300 group"
-                style={{ backgroundColor: color.hex }}
-                onClick={() => handleCardClick(color.hex)}
-                title={`Copy ${color.hex}`}
-              >
-                <div className="flex items-end justify-center h-full p-2 bg-black bg-opacity-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="font-mono text-sm tracking-wider">{color.hex}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </main>
+        html.dark-theme {
+            --color-bg: #121212;
+            --color-surface: #1e1e1e;
+            --color-text-primary: #e0e0e0;
+            --color-text-secondary: #a0a0a0;
+            --color-border: #333333;
+            --color-primary: #58a6ff;
+            --color-primary-hover: #79b8ff;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.2);
+            --shadow-md: 0 5px 15px rgba(0,0,0,0.3);
+        }
         
-        {/* This is the notification that appears when a color is copied */}
-        {copiedColor && (
-           <div className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-800 text-white py-2 px-5 rounded-lg shadow-xl border border-gray-700 animate-fade-in-out">
-             Copied <span className="font-bold" style={{ color: copiedColor }}>{copiedColor}</span> to clipboard!
-           </div>
-        )}
-      </div>
-       <style>{`
-        @keyframes fade-in-out {
-          0% { opacity: 0; transform: translateY(10px) translateX(-50%); }
-          20% { opacity: 1; transform: translateY(0) translateX(-50%); }
-          80% { opacity: 1; transform: translateY(0) translateX(-50%); }
-          100% { opacity: 0; transform: translateY(10px) translateX(-50%); }
+        @keyframes swatch-appear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        .animate-fade-in-out {
-          animation: fade-in-out 2s ease-in-out;
+
+
+        /* -------------------- */
+        /* --- BASE & RESET --- */
+        /* -------------------- */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
-      `}</style>
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--color-bg);
+            color: var(--color-text-primary);
+            font-size: var(--font-size-md);
+            line-height: 1.6;
+            transition: background-color var(--transition-fast), color var(--transition-fast);
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text-primary);
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        h1 { font-size: 1.8rem; }
+        h2 { font-size: 1.2rem; }
+        h3 { font-size: 1.1rem; }
+        h4 { font-size: 1rem; }
+
+        /* -------------------- */
+        /* --- LAYOUT --- */
+        /* -------------------- */
+
+        .header {
+            height: var(--header-height);
+            padding: 0 calc(var(--spacing-unit) * 3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: calc(var(--spacing-unit) * 3);
+            padding: calc(var(--spacing-unit) * 3);
+            min-height: calc(100vh - var(--header-height) - 200px);
+        }
+
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: calc(var(--spacing-unit) * 3);
+        }
+
+        .display-area {
+            min-width: 0;
+        }
+
+        .bottom-section {
+            padding: calc(var(--spacing-unit) * 3);
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+        }
+
+
+        /* -------------------- */
+        /* --- COMPONENTS --- */
+        /* -------------------- */
+
+        /* Buttons */
+        button, .button {
+            font-family: inherit;
+            font-size: var(--font-size-md);
+            padding: calc(var(--spacing-unit) * 1.25) calc(var(--spacing-unit) * 2.5);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            background-color: var(--color-surface);
+            color: var(--color-text-primary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-weight: var(--font-weight-medium);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button:hover, .button:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+
+        .button--primary {
+            background-image: linear-gradient(to right, var(--color-primary) 0%, #8e44ad 100%);
+            color: white;
+            border: none;
+            background-size: 200% auto;
+        }
+        .button--primary:hover {
+            background-position: right center;
+            color: white;
+            border: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: var(--spacing-unit);
+            flex-wrap: wrap;
+        }
+
+        /* Control Groups */
+        .control-group {
+            background-color: var(--color-surface);
+            padding: calc(var(--spacing-unit) * 2.5);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--color-border);
+        }
+        
+        .control-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: calc(var(--spacing-unit) * 1.5);
+        }
+
+        .slider-row label {
+            flex-basis: 30%;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            margin-bottom: var(--spacing-unit);
+        }
+
+        input[type="color"] {
+            min-width: 44px;
+            height: 44px;
+            border: 1px solid var(--color-border);
+            padding: 4px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            background: none;
+        }
+        
+        input[type="color"]::-webkit-color-swatch {
+            border-radius: calc(var(--border-radius) / 2);
+            border: none;
+        }
+        
+        input[type="color"]::-moz-color-swatch {
+            border-radius: calc(var(--border-radius) / 2);
+            border: none;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            height: 44px;
+            padding: calc(var(--spacing-unit) * 1.25);
+            background-color: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            color: var(--color-text-primary);
+            font-size: var(--font-size-md);
+            transition: border-color var(--transition-fast);
+        }
+        
+        input[type="text"]:focus, select:focus {
+            border-color: var(--color-primary);
+            outline: none;
+        }
+
+        input[type="text"]#base-color-hex {
+            border-left: none;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+        .button--upload {
+            display: block;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Palette Grid */
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: calc(var(--spacing-unit) * 2);
+        }
+
+        .color-swatch {
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            height: 250px;
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+            box-shadow: var(--shadow-sm);
+            animation: swatch-appear 300ms ease-out forwards;
+            opacity: 0;
+        }
+
+        .color-swatch:hover, .color-swatch:focus-within {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .color-swatch__bg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .color-swatch__info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: calc(var(--spacing-unit) * 1.5);
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        html.dark-theme .color-swatch__info {
+            background: rgba(0,0,0,0.2);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+
+        .color-swatch__hex {
+            font-weight: var(--font-weight-medium);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+        }
+
+        .color-swatch__lock-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            color: white;
+            opacity: 0.7;
+            transition: opacity var(--transition-fast);
+        }
+        .color-swatch__lock-btn:hover { opacity: 1; }
+        .color-swatch--locked .color-swatch__lock-btn { opacity: 1; }
+        .color-swatch__lock-btn svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.5));
+        }
+
+        /* Palette Detail View */
+        .palette-detail-view {
+            margin-top: calc(var(--spacing-unit) * 2);
+            padding: calc(var(--spacing-unit) * 2);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-unit);
+        }
+        
+        /* ... Existing component styles ... */
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-fast), visibility var(--transition-fast);
+        }
+        .modal-overlay:not(.hidden) {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--color-surface);
+            padding: calc(var(--spacing-unit) * 4);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            width: 90%;
+            max-width: 400px;
+            transform: scale(0.95);
+            transition: transform var(--transition-fast);
+        }
+        .modal-overlay:not(.hidden) .modal-content {
+            transform: scale(1);
+        }
+
+        #palette-name-input {
+            width: 100%;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-unit);
+            margin-top: calc(var(--spacing-unit) * 2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+
+        /* Tabs, Preview, Toast, etc. remain largely the same */
+        .tabs { display: flex; gap: var(--spacing-unit); border-bottom: 1px solid var(--color-border); margin-bottom: calc(var(--spacing-unit) * 2); }
+        .tab-link { background: none; border: none; padding: var(--spacing-unit) calc(var(--spacing-unit) * 2); border-bottom: 3px solid transparent; color: var(--color-text-secondary); border-radius: 0; cursor: pointer;}
+        .tab-link.active { color: var(--color-text-primary); border-bottom-color: var(--color-primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .preview-container { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--spacing-unit) * 3); }
+        .preview-ui-card { background-color: var(--preview-bg, var(--color-surface)); color: var(--preview-text, var(--color-text-primary)); padding: calc(var(--spacing-unit) * 3); border: 1px solid var(--preview-border, var(--color-border)); border-radius: var(--border-radius); }
+        .preview-ui-card h3 { color: var(--preview-heading, var(--color-text-primary)); }
+        .preview-button-primary { background-color: var(--preview-primary, var(--color-primary)); color: var(--preview-primary-text, white); border-color: var(--preview-primary, var(--color-primary)); }
+        html.dark-theme .preview-button-primary { color: var(--preview-primary-text, black); }
+        .preview-button-secondary { background-color: var(--preview-secondary, var(--color-surface)); color: var(--preview-secondary-text, var(--color-text-primary)); border-color: var(--preview-secondary-border, var(--color-border)); }
+        .contrast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--spacing-unit); }
+        .contrast-cell { padding: var(--spacing-unit); border-radius: 4px; text-align: center; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+        .contrast-cell.pass { border: 2px solid #2ecc71; }
+        .contrast-cell.fail { border: 2px solid #e74c3c; }
+        .share-link-wrapper { display: flex; margin-bottom: calc(var(--spacing-unit) * 2); }
+        #share-link-input { border-right: none; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+        #copy-link-btn { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+        #saved-palettes-container .saved-palette { display: flex; justify-content: space-between; align-items: center; padding: var(--spacing-unit); margin-bottom: var(--spacing-unit); background-color: var(--color-bg); border-radius: var(--border-radius); }
+        .saved-palette-colors { display: flex; }
+        .saved-palette-swatch { width: 24px; height: 24px; border-radius: 4px; margin-right: 4px; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 100px); background-color: var(--color-text-primary); color: var(--color-surface); padding: calc(var(--spacing-unit) * 1.5) calc(var(--spacing-unit) * 3); border-radius: var(--border-radius); box-shadow: var(--shadow-md); opacity: 0; visibility: hidden; transition: transform 300ms ease-in-out, opacity 300ms ease-in-out; z-index: 1000; }
+        .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+        .theme-switcher { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .theme-switcher__toggle { opacity: 0; width: 0; height: 0; }
+        .theme-switcher__label { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+        .theme-switcher__label:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        .theme-switcher__toggle:checked + .theme-switcher__label { background-color: var(--color-primary); }
+        .theme-switcher__toggle:checked + .theme-switcher__label:before { transform: translateX(24px); }
+        .theme-switcher__icon-sun, .theme-switcher__icon-moon { font-size: 14px; }
+
+        /* -------------------- */
+        /* --- RESPONSIVE --- */
+        /* -------------------- */
+
+        @media (max-width: 768px) {
+            .main-content { grid-template-columns: 1fr; }
+            .preview-container { grid-template-columns: 1fr; }
+            .header__title { font-size: var(--font-size-lg); }
+            .header, .main-content, .bottom-section { padding: calc(var(--spacing-unit) * 2); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1 class="header__title">Color Palette Generator</h1>
+        <div class="header__actions">
+            <button id="save-palette-btn" aria-label="Save current palette">Save</button>
+            <div class="theme-switcher">
+                <input type="checkbox" id="theme-toggle" class="theme-switcher__toggle" aria-label="Toggle dark mode">
+                <label for="theme-toggle" class="theme-switcher__label">
+                    <span class="theme-switcher__icon-sun">☀️</span>
+                    <span class="theme-switcher__icon-moon">🌙</span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <aside class="controls-panel">
+            <section class="control-group">
+                <h2 class="control-group__title">Generate Palette</h2>
+                <div class="color-input-wrapper">
+                    <input type="color" id="base-color-picker" value="#3498db" aria-label="Base color picker">
+                    <input type="text" id="base-color-hex" value="#3498db" maxlength="7" aria-label="Base color HEX code">
+                </div>
+                <div class="control-row">
+                    <label for="palette-type">Harmony</label>
+                    <select id="palette-type">
+                        <option value="analogous">Analogous</option>
+                        <option value="monochromatic">Monochromatic</option>
+                        <option value="complementary">Complementary</option>
+                        <option value="triadic">Triadic</option>
+                        <option value="tetradic">Tetradic</option>
+                    </select>
+                </div>
+                <div class="control-row slider-row">
+                    <label for="swatch-count">Colors</label>
+                    <input type="range" id="swatch-count" min="3" max="8" value="5">
+                    <span id="swatch-count-value">5</span>
+                </div>
+                <div class="button-group">
+                    <button id="generate-btn" class="button--primary">Generate (G)</button>
+                    <button id="random-btn">Random</button>
+                </div>
+            </section>
+
+            <section class="control-group">
+                <h2 class="control-group__title">Extract from Image</h2>
+                <input type="file" id="image-upload" accept="image/*" aria-label="Upload an image to extract colors">
+                <label for="image-upload" class="button button--upload">Upload Image</label>
+            </section>
+
+             <section class="control-group">
+                <h2 class="control-group__title">Global Adjustments</h2>
+                 <div class="control-row slider-row">
+                    <label for="hue-slider">Hue</label>
+                    <input type="range" id="hue-slider" min="-180" max="180" value="0">
+                 </div>
+                 <div class="control-row slider-row">
+                    <label for="saturation-slider">Saturation</label>
+                    <input type="range" id="saturation-slider" min="-50" max="50" value="0">
+                 </div>
+                 <div class="control-row slider-row">
+                    <label for="lightness-slider">Lightness</label>
+                    <input type="range" id="lightness-slider" min="-50" max="50" value="0">
+                 </div>
+            </section>
+        </aside>
+
+        <section class="display-area">
+            <div id="palette-container" class="palette-grid" aria-live="polite">
+                <!-- Color swatches will be injected here -->
+            </div>
+             <div id="palette-detail-view" class="palette-detail-view" style="display: none;"></div>
+        </section>
+    </main>
+
+    <section class="bottom-section">
+        <div class="tabs">
+            <button class="tab-link active" data-tab="preview-tab">Live Preview</button>
+            <button class="tab-link" data-tab="saved-tab">My Palettes</button>
+            <button class="tab-link" data-tab="export-tab">Export & Share</button>
+        </div>
+
+        <div id="preview-tab" class="tab-content active">
+            <div class="preview-container">
+                <div class="preview-ui-card">
+                    <h3>Example Card</h3>
+                    <p>This is an example of how your color palette looks on a UI component. The text, background, and accent colors are from your palette.</p>
+                    <div class="button-group">
+                        <button class="preview-button-primary">Primary Action</button>
+                        <button class="preview-button-secondary">Secondary</button>
+                    </div>
+                </div>
+                <div class="accessibility-report">
+                    <h4>Accessibility Contrast</h4>
+                    <div id="contrast-grid" class="contrast-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="saved-tab" class="tab-content">
+            <div id="saved-palettes-container">
+                <p>You have no saved palettes.</p>
+            </div>
+        </div>
+        
+        <div id="export-tab" class="tab-content">
+            <div class="export-options">
+                <h4>Shareable Link</h4>
+                <div class="share-link-wrapper">
+                    <input type="text" id="share-link-input" readonly aria-label="Shareable link for the current palette">
+                    <button id="copy-link-btn">Copy</button>
+                </div>
+
+                <h4>Export As</h4>
+                <div class="button-group">
+                    <button id="export-css-btn">CSS Vars</button>
+                    <button id="export-scss-btn">SCSS Map</button>
+                    <button id="export-png-btn">PNG</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Save Modal -->
+    <div id="save-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>Save Palette</h3>
+            <p>Name your palette and choose how to save it.</p>
+            <input type="text" id="palette-name-input" placeholder="e.g., Sunset Vibes" aria-label="Palette Name">
+            <div class="modal-actions">
+                <button id="cancel-save-btn">Cancel</button>
+                <button id="save-to-browser-btn">Save to Browser</button>
+                <button id="download-json-btn" class="button--primary">Download JSON</button>
+            </div>
+        </div>
     </div>
-  );
-}
+
+    <div id="toast-notification" class="toast" role="alert" aria-live="assertive"></div>
+    
+<script type="module">
+    // All JavaScript is consolidated here to maintain modularity within a single file.
+    // Each object (Color, UI, Storage) acts as a namespace for its respective functions.
+
+    const Color = {};
+    const UI = {};
+    const Storage = {};
+
+    // --- COLOR LOGIC (from color.js) ---
+    {
+        Color.hexToRgb = function(hex) {
+            let r = 0, g = 0, b = 0;
+            if (hex.length == 4) {
+                r = parseInt(hex[1] + hex[1], 16);
+                g = parseInt(hex[2] + hex[2], 16);
+                b = parseInt(hex[3] + hex[3], 16);
+            } else if (hex.length == 7) {
+                r = parseInt(hex.substring(1, 3), 16);
+                g = parseInt(hex.substring(3, 5), 16);
+                b = parseInt(hex.substring(5, 7), 16);
+            }
+            return { r, g, b };
+        }
+
+        Color.rgbToHex = function({ r, g, b }) {
+            const toHex = c => ('0' + c.toString(16)).slice(-2);
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+
+        Color.rgbToHsl = function({ r, g, b }) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+        }
+
+        Color.hslToRgb = function({ h, s, l }) {
+            h /= 360; s /= 100; l /= 100;
+            let r, g, b;
+            if (s === 0) {
+                r = g = b = l;
+            } else {
+                const hue2rgb = (p, q, t) => {
+                    if (t < 0) t += 1;
+                    if (t > 1) t -= 1;
+                    if (t < 1/6) return p + (q - p) * 6 * t;
+                    if (t < 1/2) return q;
+                    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                    return p;
+                };
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+            return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
+        }
+
+        Color.isValidHex = function(hex) {
+            return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex);
+        }
+
+        Color.generateRandomHex = function() {
+            return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+        }
+        
+        const generateMonochromatic = (hsl, count) => {
+            const palette = [];
+            const lightnessStep = 90 / (count);
+            for (let i = 0; i < count; i++) {
+                palette.push({ 
+                    h: hsl.h, 
+                    s: hsl.s, 
+                    l: Math.max(5, Math.min(95, (lightnessStep * (i + 0.5))))
+                });
+            }
+            return palette;
+        };
+
+        const generateAnalogous = (hsl, count) => {
+            const palette = [{...hsl}];
+            const step = 30;
+            for (let i = 1; palette.length < count; i++) {
+                palette.push({ h: (hsl.h + i * step + 360) % 360, s: hsl.s, l: hsl.l });
+                if(palette.length < count) {
+                    palette.unshift({ h: (hsl.h - i * step + 360) % 360, s: hsl.s, l: hsl.l });
+                }
+            }
+            return palette.slice(0, count);
+        };
+        
+        const generateComplementary = (hsl, count) => {
+            const palette = [{...hsl}, { h: (hsl.h + 180) % 360, s: hsl.s, l: hsl.l }];
+            const baseColors = [...palette];
+            while (palette.length < count) {
+                const randBase = baseColors[Math.floor(Math.random() * baseColors.length)];
+                palette.push({
+                    h: randBase.h,
+                    s: Math.max(20, Math.min(100, randBase.s + (Math.random() * 40 - 20))),
+                    l: Math.max(20, Math.min(90, randBase.l + (Math.random() * 50 - 25)))
+                });
+            }
+            return palette;
+        };
+
+        const generateTriadic = (hsl, count) => {
+            const palette = [
+                {...hsl}, 
+                { h: (hsl.h + 120) % 360, s: hsl.s, l: hsl.l },
+                { h: (hsl.h + 240) % 360, s: hsl.s, l: hsl.l }
+            ];
+            const baseColors = [...palette];
+             while (palette.length < count) {
+                const randBase = baseColors[Math.floor(Math.random() * baseColors.length)];
+                palette.push({ h: randBase.h, s: randBase.s, l: Math.max(20, Math.min(90, randBase.l + (Math.random() * 50 - 25)))});
+            }
+            return palette.slice(0, count);
+        };
+
+        const generateTetradic = (hsl, count) => {
+            const palette = [
+                {...hsl},
+                { h: (hsl.h + 90) % 360, s: hsl.s, l: hsl.l },
+                { h: (hsl.h + 180) % 360, s: hsl.s, l: hsl.l },
+                { h: (hsl.h + 270) % 360, s: hsl.s, l: hsl.l }
+            ];
+             const baseColors = [...palette];
+             while (palette.length < count) {
+                const randBase = baseColors[Math.floor(Math.random() * baseColors.length)];
+                palette.push({ h: randBase.h, s: randBase.s, l: Math.max(20, Math.min(90, randBase.l + (Math.random() * 50 - 25)))});
+            }
+            return palette.slice(0, count);
+        };
+        
+        Color.generateHarmony = function(baseRgb, type, count) {
+            const baseHsl = Color.rgbToHsl(baseRgb);
+            let paletteHsl = [];
+            switch (type) {
+                case 'monochromatic': paletteHsl = generateMonochromatic(baseHsl, count); break;
+                case 'analogous': paletteHsl = generateAnalogous(baseHsl, count); break;
+                case 'complementary': paletteHsl = generateComplementary(baseHsl, count); break;
+                case 'triadic': paletteHsl = generateTriadic(baseHsl, count); break;
+                case 'tetradic': paletteHsl = generateTetradic(baseHsl, count); break;
+                default: paletteHsl = [baseHsl];
+            }
+            return paletteHsl.map(hsl => Color.rgbToHex(Color.hslToRgb(hsl)));
+        }
+
+        const getLuminance = (rgb) => {
+            const [r, g, b] = [rgb.r, rgb.g, rgb.b].map(c => {
+                c /= 255;
+                return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+
+        Color.getContrastRatio = function(rgb1, rgb2) {
+            const lum1 = getLuminance(rgb1);
+            const lum2 = getLuminance(rgb2);
+            return (Math.max(lum1, lum2) + 0.05) / (Math.min(lum1, lum2) + 0.05);
+        }
+
+        Color.checkWcag = function(contrast) {
+            if (contrast >= 7) return 'AAA';
+            if (contrast >= 4.5) return 'AA';
+            return 'Fail';
+        }
+
+        const getPixelData = (img) => {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 100;
+            const scale = MAX_WIDTH / img.width;
+            canvas.width = MAX_WIDTH;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            const pixels = [];
+            for (let i = 0; i < imageData.length; i += 4) {
+                pixels.push({ r: imageData[i], g: imageData[i + 1], b: imageData[i + 2] });
+            }
+            return pixels;
+        }
+        
+        const distance = (p1, p2) => Math.sqrt(Math.pow(p1.r - p2.r, 2) + Math.pow(p1.g - p2.g, 2) + Math.pow(p1.b - p2.b, 2));
+
+        Color.extractPaletteFromImage = function(img, k) {
+            const pixels = getPixelData(img);
+            let centroids = [];
+            for (let i = 0; i < k; i++) {
+                centroids.push(pixels[Math.floor(Math.random() * pixels.length)]);
+            }
+            const MAX_ITERATIONS = 20;
+            for (let iter = 0; iter < MAX_ITERATIONS; iter++) {
+                const clusters = Array.from({ length: k }, () => []);
+                pixels.forEach(pixel => {
+                    let minDistance = Infinity;
+                    let closestCentroidIndex = 0;
+                    centroids.forEach((centroid, i) => {
+                        const d = distance(pixel, centroid);
+                        if (d < minDistance) {
+                            minDistance = d;
+                            closestCentroidIndex = i;
+                        }
+                    });
+                    clusters[closestCentroidIndex].push(pixel);
+                });
+
+                const newCentroids = [];
+                let moved = false;
+                for (let i = 0; i < k; i++) {
+                    if (clusters[i].length === 0) {
+                        newCentroids[i] = pixels[Math.floor(Math.random() * pixels.length)];
+                        continue;
+                    }
+                    const avg = clusters[i].reduce((acc, p) => ({ r: acc.r + p.r, g: acc.g + p.g, b: acc.b + p.b }), { r: 0, g: 0, b: 0 });
+                    avg.r = Math.round(avg.r / clusters[i].length);
+                    avg.g = Math.round(avg.g / clusters[i].length);
+                    avg.b = Math.round(avg.b / clusters[i].length);
+                    newCentroids[i] = avg;
+
+                    if (distance(newCentroids[i], centroids[i]) > 1) {
+                        moved = true;
+                    }
+                }
+                centroids = newCentroids;
+                if (!moved) break;
+            }
+            return centroids.map(rgb => Color.rgbToHex(rgb));
+        }
+    }
+
+    // --- UI LOGIC (from ui.js) ---
+    {
+        UI.ICON_UNLOCK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 10a1 1 0 0 0-1 1v3a1 1 0 0 0 2 0v-3a1 1 0 0 0-1-1Zm7-5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-3.13 1.88a1 1 0 0 0-1.41 0l-9 9a1 1 0 0 0 1.41 1.41l9-9a1 1 0 0 0 0-1.41Z"/></svg>`;
+        UI.ICON_LOCK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 10a1 1 0 0 0-1 1v3a1 1 0 0 0 2 0v-3a1 1 0 0 0-1-1Zm5 0V9a5 5 0 0 0-10 0v1H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2ZM9 9a3 3 0 0 1 6 0v1H9Z"/></svg>`;
+
+        UI.elements = {
+            baseColorPicker: document.getElementById('base-color-picker'),
+            baseColorHex: document.getElementById('base-color-hex'),
+            paletteType: document.getElementById('palette-type'),
+            swatchCount: document.getElementById('swatch-count'),
+            swatchCountValue: document.getElementById('swatch-count-value'),
+            generateBtn: document.getElementById('generate-btn'),
+            randomBtn: document.getElementById('random-btn'),
+            imageUpload: document.getElementById('image-upload'),
+            hueSlider: document.getElementById('hue-slider'),
+            saturationSlider: document.getElementById('saturation-slider'),
+            lightnessSlider: document.getElementById('lightness-slider'),
+            paletteContainer: document.getElementById('palette-container'),
+            detailView: document.getElementById('palette-detail-view'),
+            themeToggle: document.getElementById('theme-toggle'),
+            savePaletteBtn: document.getElementById('save-palette-btn'),
+            previewCard: document.querySelector('.preview-ui-card'),
+            contrastGrid: document.getElementById('contrast-grid'),
+            savedPalettesContainer: document.getElementById('saved-palettes-container'),
+            shareLinkInput: document.getElementById('share-link-input'),
+            copyLinkBtn: document.getElementById('copy-link-btn'),
+            exportCssBtn: document.getElementById('export-css-btn'),
+            exportScssBtn: document.getElementById('export-scss-btn'),
+            exportPngBtn: document.getElementById('export-png-btn'),
+            toast: document.getElementById('toast-notification'),
+            // Modal elements
+            saveModal: document.getElementById('save-modal'),
+            paletteNameInput: document.getElementById('palette-name-input'),
+            cancelSaveBtn: document.getElementById('cancel-save-btn'),
+            saveToBrowserBtn: document.getElementById('save-to-browser-btn'),
+            downloadJsonBtn: document.getElementById('download-json-btn'),
+        };
+
+        let toastTimeout;
+        UI.showToast = function(message) {
+            clearTimeout(toastTimeout);
+            UI.elements.toast.textContent = message;
+            UI.elements.toast.classList.add('show');
+            toastTimeout = setTimeout(() => {
+                UI.elements.toast.classList.remove('show');
+            }, 3000);
+        }
+
+        UI.renderPalette = function(palette, onSwatchClick, onLockClick) {
+            UI.elements.paletteContainer.innerHTML = '';
+            palette.forEach(({ hex, locked }, index) => {
+                const swatch = document.createElement('div');
+                swatch.className = `color-swatch ${locked ? 'color-swatch--locked' : ''}`;
+                swatch.style.animationDelay = `${index * 50}ms`;
+                swatch.tabIndex = 0;
+                swatch.dataset.hex = hex;
+                swatch.setAttribute('aria-label', `Color ${hex}. Press L to toggle lock, C to copy.`);
+
+                const bg = document.createElement('div');
+                bg.className = 'color-swatch__bg';
+                bg.style.backgroundColor = hex;
+
+                const info = document.createElement('div');
+                info.className = 'color-swatch__info';
+
+                const hexText = document.createElement('span');
+                hexText.className = 'color-swatch__hex';
+                hexText.textContent = hex;
+
+                const lockBtn = document.createElement('button');
+                lockBtn.className = 'color-swatch__lock-btn';
+                lockBtn.innerHTML = locked ? UI.ICON_LOCK : UI.ICON_UNLOCK;
+                lockBtn.setAttribute('aria-label', `${locked ? 'Unlock' : 'Lock'} color ${hex}`);
+                lockBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    onLockClick(hex, lockBtn, swatch);
+                });
+
+                info.append(hexText, lockBtn);
+                swatch.append(bg, info);
+                UI.elements.paletteContainer.appendChild(swatch);
+                swatch.addEventListener('click', () => onSwatchClick(hex, swatch));
+            });
+        }
+        
+        UI.openSaveModal = function() {
+            UI.elements.paletteNameInput.value = '';
+            UI.elements.saveModal.classList.remove('hidden');
+        }
+        
+        UI.closeSaveModal = function() {
+            UI.elements.saveModal.classList.add('hidden');
+        }
+
+        UI.renderDetailView = function(hex) {
+            const rgb = Color.hexToRgb(hex);
+            const hsl = Color.rgbToHsl(rgb);
+            const createDetailRow = (label, value) => `
+                <div class="detail-value">
+                    <span class="detail-value-label">${label}</span>
+                    <span class="detail-value-text">${value}</span>
+                    <button class="copy-btn-small" data-value="${value}" aria-label="Copy ${label} value">Copy</button>
+                </div>`;
+            UI.elements.detailView.innerHTML = `
+                ${createDetailRow('HEX', hex)}
+                ${createDetailRow('RGB', `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`)}
+                ${createDetailRow('HSL', `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`)}`;
+            UI.elements.detailView.style.display = 'grid';
+            UI.elements.detailView.querySelectorAll('.copy-btn-small').forEach(btn => {
+                btn.onclick = () => {
+                    copyToClipboard(btn.dataset.value);
+                    UI.showToast(`Copied ${btn.dataset.value}`);
+                };
+            });
+        }
+
+        UI.updateLivePreview = function(hexes) {
+            const [bg, text, primary, secondary] = [hexes[0], hexes[4], hexes[2], hexes[1]];
+            const root = document.documentElement;
+            root.style.setProperty('--preview-bg', bg || 'var(--color-surface)');
+            root.style.setProperty('--preview-text', text || 'var(--color-text-primary)');
+            root.style.setProperty('--preview-heading', primary || 'var(--color-text-primary)');
+            root.style.setProperty('--preview-border', secondary || 'var(--color-border)');
+            root.style.setProperty('--preview-primary', primary || 'var(--color-primary)');
+            root.style.setProperty('--preview-secondary', secondary || 'var(--color-surface)');
+            root.style.setProperty('--preview-secondary-text', text || 'var(--color-text-primary)');
+            root.style.setProperty('--preview-secondary-border', text || 'var(--color-border)');
+            const primaryRgb = primary ? Color.hexToRgb(primary) : {r:255,g:255,b:255};
+            const primaryLuminance = (0.299 * primaryRgb.r + 0.587 * primaryRgb.g + 0.114 * primaryRgb.b) / 255;
+            root.style.setProperty('--preview-primary-text', primaryLuminance > 0.5 ? '#000' : '#FFF');
+        }
+
+        UI.updateContrastGrid = function(hexes) {
+            UI.elements.contrastGrid.innerHTML = '';
+            if (hexes.length < 2) return;
+            for (let i = 0; i < hexes.length; i++) {
+                for (let j = 0; j < hexes.length; j++) {
+                    if (i === j) continue;
+                    const color1 = hexes[i];
+                    const color2 = hexes[j];
+                    const ratio = Color.getContrastRatio(Color.hexToRgb(color1), Color.hexToRgb(color2));
+                    const level = Color.checkWcag(ratio);
+                    const cell = document.createElement('div');
+                    cell.className = `contrast-cell ${level === 'Fail' ? 'fail' : 'pass'}`;
+                    cell.style.backgroundColor = color1;
+                    cell.style.color = color2;
+                    cell.innerHTML = `<span>${ratio.toFixed(2)}</span><br><small>${level}</small>`;
+                    UI.elements.contrastGrid.appendChild(cell);
+                }
+            }
+        }
+
+        UI.renderSavedPalettes = function(palettes, onLoad, onDelete) {
+            if (!palettes || palettes.length === 0) {
+                UI.elements.savedPalettesContainer.innerHTML = '<p>You have no saved palettes.</p>';
+                return;
+            }
+            UI.elements.savedPalettesContainer.innerHTML = '';
+            palettes.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'saved-palette';
+                el.innerHTML = `
+                    <div class="saved-palette-info">
+                        <strong>${p.name}</strong>
+                        <div class="saved-palette-colors">
+                            ${p.colors.map(c => `<div class="saved-palette-swatch" style="background-color: ${c}"></div>`).join('')}
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button data-id="${p.id}" class="load-btn">Load</button>
+                        <button data-id="${p.id}" class="delete-btn">Delete</button>
+                    </div>`;
+                UI.elements.savedPalettesContainer.appendChild(el);
+            });
+            UI.elements.savedPalettesContainer.addEventListener('click', e => {
+                if (e.target.classList.contains('load-btn')) onLoad(Number(e.target.dataset.id));
+                if (e.target.classList.contains('delete-btn')) onDelete(Number(e.target.dataset.id));
+            });
+        }
+
+        UI.handleTabClick = function(target) {
+            document.querySelectorAll('.tab-link').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            target.classList.add('active');
+            document.getElementById(target.dataset.tab).classList.add('active');
+        }
+
+        UI.updateShareLink = function(hexes) {
+            const compactHexes = hexes.map(h => h.substring(1)).join(',');
+            const url = `${window.location.origin}${window.location.pathname}?colors=${compactHexes}`;
+            UI.elements.shareLinkInput.value = url;
+        }
+
+        UI.copyShareLink = function() {
+            copyToClipboard(UI.elements.shareLinkInput.value);
+            UI.showToast('Share link copied!');
+        }
+
+        const exportAsPng = (hexes) => {
+            const canvas = document.createElement('canvas');
+            const swatchWidth = 100;
+            const swatchHeight = 500;
+            canvas.width = hexes.length * swatchWidth;
+            canvas.height = swatchHeight;
+            const ctx = canvas.getContext('2d');
+            hexes.forEach((hex, i) => {
+                ctx.fillStyle = hex;
+                ctx.fillRect(i * swatchWidth, 0, swatchWidth, swatchHeight);
+            });
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = 'palette.png';
+            a.click();
+            UI.showToast('Exported as PNG');
+        }
+
+        UI.exportAs = function(hexes, format) {
+            let content, filename, type;
+            switch(format) {
+                case 'css':
+                    content = `:root {\n${hexes.map((hex, i) => `  --color-primary-${i+1}: ${hex};`).join('\n')}\n}`;
+                    filename = 'palette.css';
+                    type = 'text/css';
+                    break;
+                case 'scss':
+                    content = `$palette: (\n${hexes.map((hex, i) => `  "primary-${i+1}": ${hex},`).join('\n')}\n);`;
+                    filename = 'palette.scss';
+                    type = 'text/scss';
+                    break;
+                case 'png':
+                    exportAsPng(hexes);
+                    return;
+                default: return;
+            }
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            UI.showToast(`Exported as ${format.toUpperCase()}`);
+        }
+    }
+
+    // --- STORAGE LOGIC (from storage.js) ---
+    {
+        const PALETTES_KEY = 'colorPalettes';
+        const THEME_KEY = 'colorTheme';
+        const isStorageAvailable = () => {
+            try {
+                localStorage.setItem('__test', '__test');
+                localStorage.removeItem('__test');
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+        
+        Storage.savePalette = function(palette) {
+            if (!isStorageAvailable()) return;
+            const palettes = Storage.getSavedPalettes();
+            palettes.unshift(palette);
+            localStorage.setItem(PALETTES_KEY, JSON.stringify(palettes));
+        }
+
+        Storage.getSavedPalettes = function() {
+            if (!isStorageAvailable()) return [];
+            return JSON.parse(localStorage.getItem(PALETTES_KEY) || '[]');
+        }
+
+        Storage.deletePalette = function(paletteId) {
+            if (!isStorageAvailable()) return;
+            let palettes = Storage.getSavedPalettes().filter(p => p.id !== paletteId);
+            localStorage.setItem(PALETTES_KEY, JSON.stringify(palettes));
+        }
+
+        Storage.saveTheme = function(theme) {
+            if (!isStorageAvailable()) return;
+            localStorage.setItem(THEME_KEY, theme);
+        }
+
+        Storage.getTheme = function() {
+            if (!isStorageAvailable()) return null;
+            return localStorage.getItem(THEME_KEY);
+        }
+    }
+
+    // This function is now in the top-level module scope, accessible by all other blocks.
+    function copyToClipboard(text) {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.top = '0';
+        textArea.style.left = '0';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            document.execCommand('copy');
+        } catch (err) {
+            console.error('Fallback: Oops, unable to copy', err);
+            UI.showToast('Failed to copy!');
+        }
+        document.body.removeChild(textArea);
+    }
+
+    // --- MAIN APP LOGIC (from app.js) ---
+    {
+        const state = {
+            currentPalette: [],
+            lockedColors: new Set(),
+            selectedSwatch: null,
+        };
+
+        function updateAllViews() {
+            const hexes = state.currentPalette.map(c => c.hex);
+            UI.renderPalette(state.currentPalette, handleSwatchClick, handleLockClick);
+            UI.updateLivePreview(hexes);
+            UI.updateContrastGrid(hexes);
+            UI.updateShareLink(hexes);
+        }
+
+        function applyGlobalAdjustments() {
+            const hueShift = parseInt(UI.elements.hueSlider.value, 10);
+            const satShift = parseInt(UI.elements.saturationSlider.value, 10);
+            const lightShift = parseInt(UI.elements.lightnessSlider.value, 10);
+            state.currentPalette = state.currentPalette.map(color => {
+                if (color.locked) return color;
+                const hsl = Color.rgbToHsl(Color.hexToRgb(color.hex));
+                hsl.h = (hsl.h + hueShift + 360) % 360;
+                hsl.s = Math.max(0, Math.min(100, hsl.s + satShift));
+                hsl.l = Math.max(0, Math.min(100, hsl.l + lightShift));
+                return { ...color, hex: Color.rgbToHex(Color.hslToRgb(hsl)) };
+            });
+            updateAllViews();
+        }
+
+        function generatePalette() {
+            const baseColorHex = UI.elements.baseColorHex.value;
+            if (!Color.isValidHex(baseColorHex)) {
+                UI.showToast("Invalid HEX code");
+                return;
+            }
+            const baseColor = Color.hexToRgb(baseColorHex);
+            const swatchCount = parseInt(UI.elements.swatchCount.value, 10);
+            const harmony = UI.elements.paletteType.value;
+            let newPalette = Array.from(state.lockedColors).map(hex => ({ hex, locked: true }));
+            const remainingCount = swatchCount - newPalette.length;
+            if (remainingCount > 0) {
+                const generatedColors = Color.generateHarmony(baseColor, harmony, remainingCount);
+                const unlockedColors = generatedColors.map(hex => ({ hex, locked: false }));
+                newPalette = [...newPalette, ...unlockedColors];
+            }
+            state.currentPalette = newPalette.slice(0, swatchCount);
+            applyGlobalAdjustments();
+        }
+        
+        function handleGenerateClick() {
+            state.lockedColors = new Set(state.currentPalette.filter(c => c.locked).map(c => c.hex));
+            generatePalette();
+        }
+
+        function handleRandomClick() {
+            state.lockedColors.clear();
+            const randomColor = Color.generateRandomHex();
+            UI.elements.baseColorPicker.value = randomColor;
+            UI.elements.baseColorHex.value = randomColor;
+            generatePalette();
+        }
+
+        function handleSwatchClick(hex, swatchElement) {
+            state.selectedSwatch = swatchElement;
+            document.querySelectorAll('.color-swatch').forEach(sw => sw.style.border = 'none');
+            swatchElement.style.border = `3px solid var(--color-primary)`;
+            UI.renderDetailView(hex);
+        }
+
+        function handleLockClick(hex, lockButton, swatchElement) {
+            if (state.lockedColors.has(hex)) {
+                state.lockedColors.delete(hex);
+            } else {
+                state.lockedColors.add(hex);
+            }
+            state.currentPalette = state.currentPalette.map(c => ({...c, locked: state.lockedColors.has(c.hex) }));
+            swatchElement.classList.toggle('color-swatch--locked');
+            lockButton.innerHTML = state.lockedColors.has(hex) ? UI.ICON_LOCK : UI.ICON_UNLOCK;
+            lockButton.setAttribute('aria-label', `${state.lockedColors.has(hex) ? 'Unlock' : 'Lock'} color ${hex}`);
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const extractedPalette = Color.extractPaletteFromImage(img, parseInt(UI.elements.swatchCount.value, 10));
+                    state.lockedColors.clear();
+                    state.currentPalette = extractedPalette.map(hex => ({ hex, locked: false }));
+                    UI.elements.baseColorHex.value = state.currentPalette[0]?.hex || '#000000';
+                    UI.elements.baseColorPicker.value = UI.elements.baseColorHex.value;
+                    updateAllViews();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleSaveToBrowser() {
+            const name = UI.elements.paletteNameInput.value.trim() || "Untitled Palette";
+            Storage.savePalette({
+                id: Date.now(),
+                name,
+                colors: state.currentPalette.map(c => c.hex),
+            });
+            UI.renderSavedPalettes(Storage.getSavedPalettes(), handleLoadPalette, handleDeletePalette);
+            UI.showToast("Palette saved!");
+            UI.closeSaveModal();
+        }
+        
+        function handleDownloadJson() {
+            const name = UI.elements.paletteNameInput.value.trim() || "Untitled Palette";
+            const data = {
+                name: name,
+                colors: state.currentPalette.map(c => ({ hex: c.hex, rgb: Color.hexToRgb(c.hex), hsl: Color.rgbToHsl(Color.hexToRgb(c.hex)) })),
+                createdAt: new Date().toISOString()
+            };
+            const jsonString = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${name.toLowerCase().replace(/\s+/g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            UI.showToast("Downloading JSON...");
+            UI.closeSaveModal();
+        }
+
+        function handleLoadPalette(paletteId) {
+            const paletteToLoad = Storage.getSavedPalettes().find(p => p.id === paletteId);
+            if (paletteToLoad) {
+                state.lockedColors.clear();
+                state.currentPalette = paletteToLoad.colors.map(hex => ({ hex, locked: false }));
+                UI.elements.baseColorHex.value = paletteToLoad.colors[0] || '#000000';
+                UI.elements.baseColorPicker.value = UI.elements.baseColorHex.value;
+                updateAllViews();
+                UI.showToast(`Loaded palette: ${paletteToLoad.name}`);
+            }
+        }
+
+        function handleDeletePalette(paletteId) {
+            if (confirm("Delete this palette?")) {
+                Storage.deletePalette(paletteId);
+                UI.renderSavedPalettes(Storage.getSavedPalettes(), handleLoadPalette, handleDeletePalette);
+                UI.showToast("Palette deleted.");
+            }
+        }
+
+        function handleKeyboardShortcuts(e) {
+            if (e.target.matches('input, select, textarea')) return;
+            switch(e.key.toLowerCase()) {
+                case 'g': e.preventDefault(); handleGenerateClick(); break;
+                case 's': e.preventDefault(); UI.openSaveModal(); break;
+                case 'l': 
+                    if (state.selectedSwatch) {
+                        e.preventDefault();
+                        state.selectedSwatch.querySelector('.color-swatch__lock-btn').click();
+                    }
+                    break;
+                case 'c':
+                    if (state.selectedSwatch) {
+                        e.preventDefault();
+                        copyToClipboard(state.selectedSwatch.dataset.hex);
+                        UI.showToast(`Copied!`);
+                    }
+                    break;
+            }
+        }
+
+        function init() {
+            const savedTheme = Storage.getTheme();
+            if (savedTheme) {
+                document.documentElement.classList.toggle('dark-theme', savedTheme === 'dark');
+                UI.elements.themeToggle.checked = savedTheme === 'dark';
+            }
+            UI.elements.themeToggle.addEventListener('change', (e) => {
+                document.documentElement.classList.toggle('dark-theme', e.target.checked);
+                Storage.saveTheme(e.target.checked ? 'dark' : 'light');
+            });
+
+            UI.elements.generateBtn.addEventListener('click', handleGenerateClick);
+            UI.elements.randomBtn.addEventListener('click', handleRandomClick);
+            UI.elements.imageUpload.addEventListener('change', handleImageUpload);
+            UI.elements.savePaletteBtn.addEventListener('click', UI.openSaveModal);
+            UI.elements.baseColorHex.addEventListener('input', e => { if (Color.isValidHex(e.target.value)) UI.elements.baseColorPicker.value = e.target.value; });
+            UI.elements.baseColorPicker.addEventListener('input', e => UI.elements.baseColorHex.value = e.target.value);
+            UI.elements.swatchCount.addEventListener('input', e => {
+                UI.elements.swatchCountValue.textContent = e.target.value;
+                handleGenerateClick();
+            });
+            [UI.elements.hueSlider, UI.elements.saturationSlider, UI.elements.lightnessSlider].forEach(slider => {
+                slider.addEventListener('input', applyGlobalAdjustments);
+                slider.addEventListener('dblclick', () => { slider.value = 0; applyGlobalAdjustments(); });
+            });
+            document.querySelector('.tabs').addEventListener('click', e => { if (e.target.classList.contains('tab-link')) UI.handleTabClick(e.target); });
+            UI.elements.copyLinkBtn.addEventListener('click', () => UI.copyShareLink());
+            UI.elements.exportCssBtn.addEventListener('click', () => UI.exportAs(state.currentPalette.map(c => c.hex), 'css'));
+            UI.elements.exportScssBtn.addEventListener('click', () => UI.exportAs(state.currentPalette.map(c => c.hex), 'scss'));
+            UI.elements.exportPngBtn.addEventListener('click', () => UI.exportAs(state.currentPalette.map(c => c.hex), 'png'));
+            window.addEventListener('keydown', handleKeyboardShortcuts);
+
+            // Modal listeners
+            UI.elements.saveModal.addEventListener('click', (e) => { if(e.target === UI.elements.saveModal) UI.closeSaveModal(); });
+            UI.elements.cancelSaveBtn.addEventListener('click', UI.closeSaveModal);
+            UI.elements.saveToBrowserBtn.addEventListener('click', handleSaveToBrowser);
+            UI.elements.downloadJsonBtn.addEventListener('click', handleDownloadJson);
+
+
+            UI.renderSavedPalettes(Storage.getSavedPalettes(), handleLoadPalette, handleDeletePalette);
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const colorsParam = urlParams.get('colors');
+            if (colorsParam) {
+                const hexes = colorsParam.split(',').map(h => `#${h}`);
+                if(hexes.every(Color.isValidHex)) {
+                    state.currentPalette = hexes.map(hex => ({ hex, locked: false}));
+                    UI.elements.baseColorHex.value = state.currentPalette[0].hex;
+                    UI.elements.baseColorPicker.value = state.currentPalette[0].hex;
+                    UI.elements.swatchCount.value = state.currentPalette.length;
+                    UI.elements.swatchCountValue.textContent = state.currentPalette.length;
+                    updateAllViews();
+                } else { generatePalette(); }
+            } else {
+                generatePalette();
+            }
+        }
+        
+        init();
+    }
+</script>
+
+</body>
+</html>
+
