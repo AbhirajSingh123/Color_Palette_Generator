@@ -1,0 +1,117 @@
+import React, { useState, useEffect } from 'react';
+
+// This is a complete, runnable React component.
+// You can directly use the 'handleCardClick' function in your existing code.
+
+export default function App() {
+  const [colors, setColors] = useState([]);
+  const [copiedColor, setCopiedColor] = useState(null);
+
+  // Generate initial colors when the component mounts
+  useEffect(() => {
+    generateColors();
+  }, []);
+
+  // Helper to generate a random hex color code
+  const generateRandomHex = () => {
+    return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+  };
+
+  // Function to create a new array of random colors
+  const generateColors = () => {
+    const newColors = Array.from({ length: 18 }, () => ({ hex: generateRandomHex() }));
+    setColors(newColors);
+    setCopiedColor(null);
+  };
+
+  /**
+   * Handles copying the color hex code to the clipboard.
+   * This version uses document.execCommand('copy') for broader compatibility,
+   * especially in sandboxed environments like iframes where navigator.clipboard.writeText is often blocked.
+   * @param {string} colorHex - The hex code string to copy.
+   */
+  const handleCardClick = (colorHex) => {
+    // A temporary textarea element is created to hold the text for the copy command.
+    const textArea = document.createElement("textarea");
+    textArea.value = colorHex;
+
+    // The textarea is styled to be invisible and positioned off-screen to avoid visual disruption.
+    textArea.style.position = "fixed";
+    textArea.style.top = "-9999px";
+    textArea.style.left = "-9999px";
+    
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+      // The 'copy' command is executed.
+      const successful = document.execCommand('copy');
+      if (successful) {
+        // On success, update the state to show a confirmation message.
+        setCopiedColor(colorHex);
+        setTimeout(() => setCopiedColor(null), 2000); // Hide message after 2 seconds
+      } else {
+        console.error('Failed to copy color to clipboard.');
+      }
+    } catch (err) {
+      console.error('An error occurred while trying to copy the color:', err);
+    }
+    
+    // The temporary textarea is removed from the DOM.
+    document.body.removeChild(textArea);
+  };
+
+  return (
+    <div className="bg-gray-900 min-h-screen text-white font-sans p-4 sm:p-8 flex flex-col items-center">
+      <div className="w-full max-w-7xl">
+        <header className="text-center mb-8">
+          <h1 className="text-4xl sm:text-5xl font-bold text-cyan-400">Color Palette Generator</h1>
+          <p className="text-gray-400 mt-2">Click any color card to copy its HEX code.</p>
+          <button
+            onClick={generateColors}
+            className="mt-4 bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300 ease-in-out shadow-lg shadow-cyan-500/20 transform hover:scale-105"
+          >
+            Generate New Palette
+          </button>
+        </header>
+
+        <main>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+            {colors.map((color, index) => (
+              <div
+                key={index}
+                className="rounded-lg shadow-lg cursor-pointer h-36 sm:h-40 transform hover:scale-105 hover:-translate-y-1 transition-transform duration-300 group"
+                style={{ backgroundColor: color.hex }}
+                onClick={() => handleCardClick(color.hex)}
+                title={`Copy ${color.hex}`}
+              >
+                <div className="flex items-end justify-center h-full p-2 bg-black bg-opacity-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <span className="font-mono text-sm tracking-wider">{color.hex}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </main>
+        
+        {/* This is the notification that appears when a color is copied */}
+        {copiedColor && (
+           <div className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-800 text-white py-2 px-5 rounded-lg shadow-xl border border-gray-700 animate-fade-in-out">
+             Copied <span className="font-bold" style={{ color: copiedColor }}>{copiedColor}</span> to clipboard!
+           </div>
+        )}
+      </div>
+       <style>{`
+        @keyframes fade-in-out {
+          0% { opacity: 0; transform: translateY(10px) translateX(-50%); }
+          20% { opacity: 1; transform: translateY(0) translateX(-50%); }
+          80% { opacity: 1; transform: translateY(0) translateX(-50%); }
+          100% { opacity: 0; transform: translateY(10px) translateX(-50%); }
+        }
+        .animate-fade-in-out {
+          animation: fade-in-out 2s ease-in-out;
+        }
+      `}</style>
+    </div>
+  );
+}
